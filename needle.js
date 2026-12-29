@@ -4,6 +4,9 @@
 (() => {
   const { $, $$, calm, clamp } = window.QCX;
   const track = $('.track'), shelf = $('.cloths'), pin = $('.shelf'), row = $('.cloths ul');
+  // Fetch the four garment pictures once the page has opened, so none is still blank when the visitor (or the needle) gets there.
+  const fetchAhead = () => { if (!navigator.connection?.saveData) $$('.track img').forEach((img) => { img.loading = 'eager'; }); };
+  if (document.readyState === 'complete') fetchAhead(); else addEventListener('load', fetchAhead, { once: true });
   if (calm.matches || !shelf || !track) return;               // without this file the fabrics are a plain grid
   const STEP = 20, LONG = 62, EYE = .58;                       // stitch spacing, needle length, where on the screen the eye rides
   const make = (name, html = '') => { const el = document.createElement('div'); el.className = name; el.innerHTML = html; el.setAttribute('aria-hidden', 'true'); return el; };
