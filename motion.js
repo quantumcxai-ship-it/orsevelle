@@ -1,4 +1,4 @@
-// Motion for everything that used to stand still: one curve, one entrance per kind of thing.
+// Motion for the pictures, rows and form. The words are in text.js.
 // Nothing here runs for people who ask for less motion, and without this file every page is simply still.
 (() => {
   const { $, $$, calm, clamp } = window.QCX;
@@ -12,13 +12,6 @@
     up: { set: (e) => { e.style.opacity = 0; }, go: (e, w) => { e.style.opacity = ''; play(e, [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 750, w); } },
     // cloth and rows that arrive from the side
     side: { set: (e) => { e.style.opacity = 0; }, go: (e, w) => { e.style.opacity = ''; play(e, [{ transform: 'translateX(56px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 950, w); } },
-    // headlines: each word rises out of its own slot
-    words: {
-      set: (e) => { split(e); e.mw.forEach((s) => { s.style.transform = 'translateY(112%)'; }); },
-      go: (e, w) => { const gap = Math.min(55, 420 / e.mw.length); e.mw.forEach((s, i) => { s.style.transform = ''; play(s, [{ transform: 'translateY(112%)' }, { transform: 'none' }], 950, w + i * gap); }); },
-    },
-    // a line that already sits inside a clipped heading
-    slot: { set: (e) => { e.style.transform = 'translateY(105%)'; }, go: (e, w) => { e.style.transform = ''; play(e, [{ transform: 'translateY(105%)' }, { transform: 'none' }], 950, w); } },
     // photographs: a shutter lifts while the picture holds still and settles back.
     // Two opposite slides do the work, because animated clip-path stalls Chrome.
     shutter: {
@@ -64,28 +57,23 @@
   const each = (q, kind) => $$(q).forEach((e) => group(e, [e, kind, 0]));
 
   /* collections: the six-look grid */
-  each('.long h2', 'words');
-  $$('.lineup li').forEach((li) => group(li, [$('img', li), 'shutter', 0], [$('strong', li), 'words', 420], [$('a>span', li), 'up', 520]));
+  $$('.lineup li').forEach((li) => group(li, [$('img', li), 'shutter', 0]));
 
   /* maison */
-  each('.s-index,.s-tag,.s-btn,.s-card,.s-scroll', 'up');
-  each('.maison-lead p', 'up'); each('.making h2,.cloths h2', 'words');
-  $$('.making li').forEach((li) => group(li, [$('img', li), 'shutter', 0], [$('h3', li), 'up', 380], [$('p', li), 'up', 470]));
+  each('.s-card', 'up');
+  $$('.making li').forEach((li) => group(li, [$('img', li), 'shutter', 0]));
   const shelf = $('.cloths ul');
   if (shelf) group(shelf, ...$$('li', shelf).map((li, i) => [li, 'side', i * 90]));
 
   /* footer */
   const foot = $('footer.or');
   if (foot) {
-    group($('.or-text', foot), [$('h2 span', foot), 'slot', 0], [$('.or-note', foot), 'up', 160], [$('.or-form', foot), 'up', 280], [$('.step', foot), 'draw', 380]);
-    group($('.or-foot', foot), ...$$('.or-cols>div', foot).map((d, i) => [d, 'up', i * 90]), [$('.or-still img', foot), 'settle', 0], [$('.or-still p', foot), 'up', 360]);
+    group($('.or-text', foot), [$('.or-form', foot), 'up', 280], [$('.step', foot), 'draw', 380]);
+    group($('.or-foot', foot), [$('.or-still img', foot), 'settle', 0]);
   }
 
-  /* credits, and the craft notes inside their panel */
-  each('.plain li', 'up');
+  /* the pictures in the craft notes */
   $$('.notes article').forEach((a) => {
-    group($('h2', a), [$('h2', a), 'words', 260], [$('.lead', a), 'up', 380]);
-    $$('.specs>div,.crafts>div,h3,:scope>p:not(.lead)', a).forEach((e) => group(e, [e, 'up', 60]));
     $$(':scope>img', a).forEach((e) => { frame(e); group(e.box, [e, 'shutter', 0]); });
   });
 

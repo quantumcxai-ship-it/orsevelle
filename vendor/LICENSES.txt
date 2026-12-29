@@ -4,3 +4,6 @@ Change made here: import paths only.
 
 Lenis 1.1.13 (lenis.min.js)
 Copyright darkroom.engineering. MIT Licence. https://github.com/darkroomengineering/lenis/blob/main/LICENSE
+
+Motion 15.0.3 (motion.min.js, from the makers of Framer Motion; only animate, inView and spring are bundled)
+Copyright (c) 2024 Motion B.V. MIT Licence. https://github.com/motiondivision/motion/blob/main/LICENSE.md

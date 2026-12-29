@@ -6,7 +6,7 @@
   const root = $('#rw'), stage = $('#stage'), rail = $('#rail'), ring = $('#ring'), roll = $('#roll'), tabs = $$('.rw-tabs a'), N = tabs.length;
   // Each model carries four ready-blurred copies. Fading between them looks like depth of field without running a live filter.
   const people = $$('.m').map((e) => ({ e, r: +e.dataset.ratio, imgs: $$('img', e), o: [], a: '' }));
-  const cards = $$('.card'), texts = $$('[data-text]'), notes = $$('[data-notes]');
+  const cards = $$('.card'), texts = $$('.rw-intro'), notes = $$('[data-notes]');
   const line = $('#tabline'), LAG = .62;                      // on arrival the whole line walks up from LAG steps back
   let spots = [], W = 0, H = 0, base = 0, cardS = 0, side = false, dirty = true, p = +root.dataset.index, target = p, last = 0, shown = p, raf = 0, lag = calm.matches ? 0 : LAG, t0 = 0;
 

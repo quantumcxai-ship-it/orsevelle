@@ -551,11 +551,8 @@ html:not(.js) .notes .bar .round{display:none}html:not(.js) .notes img{max-width
 .or-still{position:relative;overflow:clip;background:#1c1815;color:#fff;min-height:0}
 .or-still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 74%}
 .or-still p{position:absolute;inset:auto 24px 16px;display:flex;justify-content:space-between;gap:16px;font-size:15px;text-shadow:0 1px 10px #000,0 0 3px rgb(0 0 0/.7)}
-.or-ask .or-text :is(h1,h2) span{animation:up .9s var(--out) .12s backwards}
-.or-ask .or-note{animation:lift .9s var(--out) .48s backwards}.or-ask .or-form{animation:lift .9s var(--out) .79s backwards}
+.or-ask .or-form{animation:lift .9s var(--out) .79s backwards}
 .or-ask .step::after{animation:draw 1s var(--out) .86s backwards}
-.or-ask .or-cols>div{animation:lift .9s var(--out) 1.12s backwards}.or-ask .or-cols>div:nth-child(2){animation-delay:1.2s}.or-ask .or-cols>div:nth-child(3){animation-delay:1.28s}
-.or-ask .or-still p{animation:lift .9s var(--out) 1.5s backwards}
 @keyframes lift{from{transform:translateY(22px);opacity:0}}
 @keyframes draw{from{transform:scaleX(0)}}
 @media (min-aspect-ratio:6/5) and (max-height:599px){
@@ -613,12 +610,14 @@ html:not(.js) .or-ask .or-text{padding-bottom:30px}
 #tabline{display:none}
 .js #tabline{display:block;position:absolute;left:0;bottom:12px;width:100px;height:1px;background:var(--ink);transform-origin:0 0}
 .js .rw-tabs [aria-current]{text-decoration:none}
-.js .rw-tabs a{animation:lift .7s var(--out) calc(var(--k,0)*45ms) backwards}
-.rw-tabs a:nth-child(2){--k:1}.rw-tabs a:nth-child(3){--k:2}.rw-tabs a:nth-child(4){--k:3}.rw-tabs a:nth-child(5){--k:4}.rw-tabs a:nth-child(6){--k:5}
 .js .rw-tag{animation:lift .8s var(--out) .45s backwards}
-.js .rail .card:not([data-far]) .meta{animation:lift .8s var(--out) .35s backwards}
 .js .rail .card:not([data-far])>img{animation:lift .9s var(--out) .2s backwards}
-.plain>h1{animation:lift .9s var(--out) .05s backwards}.plain>p{animation:lift .8s var(--out) .18s backwards}
+/* words that text.js brings in on arrival wait unseen until it takes over; if it never comes, they show themselves */
+@media (prefers-reduced-motion:no-preference){.js:not(.tx) :is(.or-ask :is(h1 span,.or-note,label,.or-hint,.or-cols,.or-still p),.rw-tabs a,.rw-name,.rw-intro p,.rw-look>span,.rw-read,.rail .meta,.plain>*,.ll-tools>*){animation:hold 2.2s step-end backwards}}
+@keyframes hold{from{opacity:0}}
+/* a link's underline waits for its words, then draws itself in */
+.tx-on,.top .tx-on{background-size:0 1px!important;text-decoration-color:transparent!important}
+t-x,t-w,t-c{text-decoration:inherit}t-w,t-c{display:inline-block;white-space:pre}
 /* between pages the header stays put and the new page rises into place */
 .top{view-transition-name:top}
 ::view-transition-old(root){animation:vt-out .28s ease-in both}

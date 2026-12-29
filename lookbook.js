@@ -15,7 +15,12 @@
     const tall = innerHeight * .62;
     word.style.fontSize = `${Math.min(size * max / word.offsetWidth, tall, innerWidth * .3)}px`;
   };
-  const letters = (dir, delay = 0, gap = 28) => $$('i', word).forEach((l, i) => anim(l, [{ transform: `translateY(${105 * dir}%)` }, { transform: 'none' }], 900, OUT, delay + i * gap));
+  const ways = [                                                // each look spells its name in its own way: where letter i starts, and when
+    (i, n, d) => [`translateY(${105 * d}%)`, i], (i, n, d) => [`translateX(${106 * d}%)`, d > 0 ? i : n - 1 - i],
+    (i, n) => [`translateY(${i % 2 ? 105 : -105}%)`, i], (i, n, d) => [`translateY(${112 * d}%) rotate(${14 * d}deg)`, Math.abs(i - (n - 1) / 2)],
+    (i, n) => [`translateY(-105%) scaleY(1.7)`, n - 1 - i], (i, n, d) => [`translate(${i % 2 ? 60 : -60}%,${105 * d}%)`, (i * 5 + 2) % n],
+  ];
+  const letters = (dir, delay = 0, gap = 28) => $$('i', word).forEach((l, i, all) => { const [from, turn] = ways[at % ways.length](i, all.length, dir); anim(l, [{ transform: from }, { transform: 'none' }], 900, OUT, delay + turn * gap); });
   const swapWord = (name, dir) => {
     clearTimeout(wordT);
     const old = $$('i', word);
@@ -52,11 +57,12 @@
   /* words around the edge */
   const lines = $$('.lb-info [data-t]');
   const say = (d) => ({ name: d.name, season: `Season: ${d.season}`, cloth: d.cloth, count: `This look, ${d.pieces.length} pieces`, more: `See ${d.name}` });
+  const entry = (i, d) => [`translateY(${110 * d}%)`, 'translateX(-104%)', `translateY(${-110 * d}%)`, 'translateX(104%)', `translateY(${110 * d}%) skewX(-24deg)`][(i + at) % 5];   // no two lines arrive alike
   const swapInfo = (dir) => {
     const t = say(data[at]);
     lines.forEach((l, i) => {
       const a = anim(l, [{ transform: 'none' }, { transform: `translateY(${-110 * dir}%)` }], 420, EXIT, i * 55, 'both');
-      a.onfinish = () => { l.textContent = t[l.dataset.t]; a.cancel(); anim(l, [{ transform: `translateY(${110 * dir}%)` }, { transform: 'none' }], 760); };
+      a.onfinish = () => { l.textContent = t[l.dataset.t]; a.cancel(); anim(l, [{ transform: entry(i, dir) }, { transform: 'none' }], 760); };
     });
     const m = $('#mark'), b = anim(m, [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 100% 0)' }], 450, EASE, 0, 'both');
     b.onfinish = () => { $$('span', m).forEach((s, i) => { if (i !== 1) s.textContent = data[at].mark[i ? 1 : 0]; }); b.cancel(); anim(m, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0)' }], 760); };
@@ -201,7 +207,7 @@
     letters(1, 0, 40);
     anim($('.fig', layers[0]), [{ transform: again ? 'translateY(3vh) scale(1.03)' : 'translateY(14vh) scale(1.08)' }, { transform: 'none' }], again ? 1100 : 1500);
     if (!again) $$('.top>*').forEach((x, i) => anim(x, [{ transform: 'translateY(-120%)' }, { transform: 'none' }], 900, OUT, i * 50));
-    lines.forEach((l, i) => anim(l, [{ transform: 'translateY(110%)' }, { transform: 'none' }], 760, OUT, 200 + i * 55));
+    lines.forEach((l, i) => anim(l, [{ transform: entry(i, 1) }, { transform: 'none' }], 760, OUT, 200 + i * 55));
     ['#mark', '.lb-hint', '.prog'].forEach((q) => anim($(q), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], 900, OUT, 350));
     spotsIn(0, 700);
   };
