@@ -1,0 +1,6 @@
+three.js 0.160.0 (three.module.min.js, GLTFLoader.js, BufferGeometryUtils.js)
+Copyright 2010-2023 three.js authors. MIT Licence. https://github.com/mrdoob/three.js/blob/r160/LICENSE
+Change made here: import paths only.
+
+Lenis 1.1.13 (lenis.min.js)
+Copyright darkroom.engineering. MIT Licence. https://github.com/darkroomengineering/lenis/blob/main/LICENSE

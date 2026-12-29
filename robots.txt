@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://quantumcxai-ship-it.github.io/quantumcx-couture-concept/sitemap.xml
