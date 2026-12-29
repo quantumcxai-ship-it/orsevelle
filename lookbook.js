@@ -197,10 +197,10 @@
   }
 
   /* arrival */
-  const reveal = () => {
+  const reveal = (again) => {
     letters(1, 0, 40);
-    anim($('.fig', layers[0]), [{ transform: 'translateY(14vh) scale(1.08)' }, { transform: 'none' }], 1500);
-    $$('.top>*').forEach((x, i) => anim(x, [{ transform: 'translateY(-120%)' }, { transform: 'none' }], 900, OUT, i * 50));
+    anim($('.fig', layers[0]), [{ transform: again ? 'translateY(3vh) scale(1.03)' : 'translateY(14vh) scale(1.08)' }, { transform: 'none' }], again ? 1100 : 1500);
+    if (!again) $$('.top>*').forEach((x, i) => anim(x, [{ transform: 'translateY(-120%)' }, { transform: 'none' }], 900, OUT, i * 50));
     lines.forEach((l, i) => anim(l, [{ transform: 'translateY(110%)' }, { transform: 'none' }], 760, OUT, 200 + i * 55));
     ['#mark', '.lb-hint', '.prog'].forEach((q) => anim($(q), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], 900, OUT, 350));
     spotsIn(0, 700);
@@ -217,8 +217,8 @@
     Promise.all([new Promise((r) => setTimeout(r, 1150)), Promise.race([first.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))])]).then(() => {
       $$('i', loader).forEach((l, i) => l.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 420, delay: i * 25, easing: EXIT, fill: 'both' }));
       loader.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 1000, delay: 320, easing: EASE, fill: 'both' }).onfinish = () => { html.classList.remove('loading'); loader.remove(); };
-      setTimeout(reveal, 770);
+      setTimeout(() => reveal(), 770);
     });
-  } else { loader.remove(); spotsIn(0, 300); }
+  } else { loader.remove(); reveal(true); }
   addEventListener('load', () => setTimeout(() => $$('.fig-in>img').forEach(load), 1500));
 })();

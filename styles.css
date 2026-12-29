@@ -341,8 +341,9 @@ body.index .top{position:fixed}
 .lineup a{display:block}
 .lineup img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .lineup strong{display:block;padding-top:14px;font:400 32px/1.1 var(--display)}
-.lineup span{display:block;margin-top:6px;max-width:38ch}
-.lineup a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.lineup a>span:last-child{display:block;margin-top:6px;max-width:38ch}
+.lineup strong{width:fit-content;padding-bottom:5px;background:linear-gradient(currentColor,currentColor) 100% 100%/0 1px no-repeat;transition:background-size .6s var(--out)}
+.lineup a:is(:hover,:focus-visible) strong{background-size:100% 1px;background-position-x:0}
 
 /* 3. collection detail: the runway */
 .js body.detail{overflow:hidden}
@@ -457,7 +458,7 @@ html:not(.js) .notes .bar .round{display:none}html:not(.js) .notes img{max-width
 .s-card{left:calc(41*var(--u));bottom:calc(63*var(--u));width:max(290px,calc(321*var(--u)));height:max(124px,calc(132*var(--u)));border-radius:14px;background:var(--bone);color:var(--ink);padding:18px 20px;font-size:19px;line-height:1.28;transition:transform .5s var(--out)}
 .s-card:hover{transform:translateY(-4px)}
 .s-card svg{position:absolute;left:21px;bottom:17px;width:17px;height:17px}
-.s-card img{position:absolute;right:18px;top:18px;width:84px;height:calc(100% - 36px);object-fit:cover;border-radius:6px}
+.s-card img{position:absolute;right:18px;top:18px;width:84px;height:calc(100% - 36px);object-fit:cover}
 .s-scroll{left:50%;translate:-50% 0;bottom:calc(52*var(--u));min-height:44px;display:grid;justify-items:center;gap:6px;font-size:17px}
 .s-scroll svg{width:15px;height:15px;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(4px)}}
@@ -490,8 +491,22 @@ html:not(.js) .notes .bar .round{display:none}html:not(.js) .notes img{max-width
 .making h3::before{content:counter(s) ". "}
 .making p{max-width:42ch}
 .cloths{padding-block:clamp(80px,12vw,180px)}
-.cloths ul{display:flex;gap:clamp(12px,1.6vw,26px);overflow-x:auto;padding:0 var(--edge) 20px;scroll-snap-type:x proximity;scroll-padding-inline:var(--edge)}
-.cloths li{flex:0 0 clamp(230px,25vw,400px);scroll-snap-align:start}
+.cloths ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,40vw),1fr));gap:clamp(12px,1.6vw,26px);padding:0 var(--edge)}
+/* with the needle: the shelf holds still on screen while the fabrics are drawn along it */
+.cloths.sewn{padding-block:0}
+.sewn .shelf{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--top) + 6px) 0 58px}
+.sewn h2{margin-bottom:54px}
+.sewn ul{position:relative;z-index:1;display:flex;width:max-content;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:6px}
+.sewn li{width:max(240px,26vw);background:var(--deep)}
+.sewn .mf img{aspect-ratio:auto;height:min(calc(max(240px,26vw)*1.333),calc(100svh - var(--top) - 330px));min-height:150px}
+.sewn .shelf{touch-action:pan-y}
+.shelf.near{cursor:grab}
+.held,.held ul{cursor:grabbing!important}
+.stitches{position:absolute;inset:0;pointer-events:none}
+.stitches i{position:absolute;left:0;top:0;width:12px;height:1px;background:var(--garnet);opacity:0}
+.needle{position:fixed;z-index:0;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;will-change:transform}
+.needle b{position:absolute;left:-4.5px;top:-4px;width:9px;height:62px;background:url(img/needle-drawing.webp) 0 0/100% 100%;transform-origin:50% 0}
+.needle.warm{visibility:visible!important;opacity:.01}
 .cloths img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .cloths h3{font:400 26px/1.1 var(--display);margin:14px 0 4px}
 .cloths p{font-size:16px}
@@ -502,7 +517,7 @@ html:not(.js) .notes .bar .round{display:none}html:not(.js) .notes img{max-width
 .or-photo{--iw:max(100cqw,calc(100cqh*2.3324));position:absolute;left:50%;top:0;width:var(--iw);aspect-ratio:1600/686;translate:-50% calc((100cqh - var(--iw)/2.3324)*.35)}
 .or-photo :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .or-photo video{opacity:0;transition:opacity .9s}.or-photo video.on{opacity:1}
-.or-photo::after{content:"";position:absolute;inset:0;background:radial-gradient(34% 60% at 52% 56%,rgb(14 18 32/.62),rgb(14 18 32/.4) 55%,rgb(14 18 32/.1)),rgb(53 88 143/.1)}
+.or-photo::after{content:"";position:absolute;inset:0;background:url(img/rain-tint.webp) 0 0/100% 100%} /* a baked gradient: a live one makes the graphics driver stop to build a shader mid-scroll */
 .or-text{position:relative;z-index:1;width:min(100%,max(420px,calc(860*var(--u))));padding:var(--top) 20px 0;text-align:center;display:grid;justify-items:center}
 .or-text :is(h1,h2){font-size:clamp(34px,calc(76*var(--u)),92px);line-height:1.12;text-transform:uppercase;white-space:nowrap;overflow:clip}
 .or-text :is(h1,h2) span{display:block}
@@ -553,7 +568,7 @@ html:not(.js) .notes .bar .round{display:none}html:not(.js) .notes img{max-width
 @media (max-aspect-ratio:6/5){
   .or{height:auto;min-height:100dvh;grid-template-rows:minmax(470px,1fr) auto}
   .or-photo{left:0;translate:-6% 0}
-  .or-photo::after{background:linear-gradient(rgb(14 18 32/.1) 24%,rgb(14 18 32/.72) 62%,rgb(14 18 32/.8))}
+  .or-photo::after{background-image:url(img/rain-tint-s.webp)}
   .or-band{place-items:end center}
   .or-text{width:min(100%,560px);padding:0 20px 54px}
   .or-text :is(h1,h2){font-size:clamp(28px,8.6vw,64px)}
@@ -573,6 +588,44 @@ html:not(.js) .or-ask .or-text{padding-bottom:30px}
 .plain ul{margin:36px 0;columns:2;column-gap:60px;max-width:900px}
 .plain li{display:flex;justify-content:space-between;gap:20px;min-height:40px;align-items:center;break-inside:avoid}
 
+/* motion: the still parts of every page (src/motion.js). One curve for arrivals, one for hovers. */
+.mw{display:inline-block;overflow:clip;overflow-clip-margin:0;padding:.08em .04em .16em;margin:-.08em -.04em -.16em;vertical-align:top}
+.mw>span{display:inline-block}
+.mf,.mf-in{display:block;overflow:clip}
+.mf img{scale:var(--rest,1);transition:scale 1.1s var(--out)}
+.drifts{--rest:1.1}
+@media (hover:hover){
+  a:hover .mf img,.mf:hover img{scale:calc(var(--rest,1) + .05)}
+}
+.track{position:relative}
+.track li{position:relative;z-index:1} /* pictures and words sit above the needle, so it passes behind them */
+.or-cols a,.plain li a,.ll-tools :is(a,button),.rw-read{text-decoration:none;background:linear-gradient(currentColor,currentColor) 100% calc(50% + .72em)/0 1px no-repeat;transition:background-size .55s var(--out)}
+:is(.or-cols,.plain li) a:is(:hover,:focus-visible),.ll-tools :is(a,button):hover{opacity:1;text-decoration:none;background-size:100% 1px;background-position-x:0}
+.rw-read,.plain li a{background-size:100% 1px;background-position-x:0}
+:is(.rw-read,.plain li a):hover{animation:relay .8s var(--wipe)}
+@keyframes relay{0%{background-size:100% 1px;background-position-x:100%}45%{background-size:0 1px;background-position-x:100%}46%{background-size:0 1px;background-position-x:0}to{background-size:100% 1px;background-position-x:0}}
+.s-btn svg{transition:rotate .6s var(--out)}.s-btn:hover svg{rotate:90deg}
+.s-card>svg{transition:translate .5s var(--out)}.s-card:hover>svg{translate:0 3px}
+:is(.round,.arrow,.add,.s-btn,.fill,.or-go){transition-property:background-color,background-size,rotate,scale;transition-duration:.35s}
+:is(.round,.arrow,.add,.s-btn,.fill,.or-go):active{scale:.95;transition-duration:.12s}
+/* arrivals that must be ready before the first paint */
+.js .rw-tabs{position:relative}
+#tabline{display:none}
+.js #tabline{display:block;position:absolute;left:0;bottom:12px;width:100px;height:1px;background:var(--ink);transform-origin:0 0}
+.js .rw-tabs [aria-current]{text-decoration:none}
+.js .rw-tabs a{animation:lift .7s var(--out) calc(var(--k,0)*45ms) backwards}
+.rw-tabs a:nth-child(2){--k:1}.rw-tabs a:nth-child(3){--k:2}.rw-tabs a:nth-child(4){--k:3}.rw-tabs a:nth-child(5){--k:4}.rw-tabs a:nth-child(6){--k:5}
+.js .rw-tag{animation:lift .8s var(--out) .45s backwards}
+.js .rail .card:not([data-far]) .meta{animation:lift .8s var(--out) .35s backwards}
+.js .rail .card:not([data-far])>img{animation:lift .9s var(--out) .2s backwards}
+.plain>h1{animation:lift .9s var(--out) .05s backwards}.plain>p{animation:lift .8s var(--out) .18s backwards}
+/* between pages the header stays put and the new page rises into place */
+.top{view-transition-name:top}
+::view-transition-old(root){animation:vt-out .28s ease-in both}
+::view-transition-new(root){animation:vt-in .6s var(--out) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(18px)}}
+
 /* smaller screens */
 @media (max-width:1100px){
   .ix-cards{grid-template-columns:repeat(6,minmax(170px,1fr));overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity}
@@ -588,8 +641,8 @@ html:not(.js) .or-ask .or-text{padding-bottom:30px}
   .find-grid{grid-template-columns:1fr 1fr}
   .maison-lead{grid-template-columns:1fr}
   .lineup{grid-template-columns:1fr 1fr}
-  .lineup strong{font-size:26px}.lineup span{font-size:15px;line-height:1.4}
-  .making ol{display:grid;grid-template-columns:1fr}
+  .lineup strong{font-size:26px}.lineup a>span:last-child{font-size:15px;line-height:1.4}
+  .making ol{display:grid;grid-template-columns:1fr;row-gap:76px}
   .making li:nth-child(n){grid-column:1;margin-top:0}
   .plain ul{columns:1}
 }

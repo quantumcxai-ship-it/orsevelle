@@ -7,19 +7,21 @@
   // Each model carries four ready-blurred copies. Fading between them looks like depth of field without running a live filter.
   const people = $$('.m').map((e) => ({ e, r: +e.dataset.ratio, imgs: $$('img', e), o: [], a: '' }));
   const cards = $$('.card'), texts = $$('[data-text]'), notes = $$('[data-notes]');
-  let W = 0, H = 0, base = 0, cardS = 0, side = false, dirty = true, p = +root.dataset.index, target = p, last = 0, shown = p, raf = 0;
+  const line = $('#tabline'), LAG = .62;                      // on arrival the whole line walks up from LAG steps back
+  let spots = [], W = 0, H = 0, base = 0, cardS = 0, side = false, dirty = true, p = +root.dataset.index, target = p, last = 0, shown = p, raf = 0, lag = calm.matches ? 0 : LAG, t0 = 0;
 
   const size = () => {
     W = stage.clientWidth; H = stage.clientHeight; base = H * 1.2;
     side = getComputedStyle(cards[0]).width === '170px';
     people.forEach((m) => { m.e.style.width = `${base * m.r}px`; m.e.style.height = `${base}px`; });
     cardS = side ? 170 : cards[0].offsetHeight;
+    spots = tabs.map((t) => ({ x: t.offsetLeft, w: t.offsetWidth }));
     dirty = true; wake();
   };
   const fade = (img, v, m, k) => { if (m.o[k] === v) return; m.o[k] = v; img.style.opacity = v; img.style.visibility = v > 0 ? 'visible' : 'hidden'; };
   const paint = () => {
     people.forEach((m, i) => {
-      let d = wrap(i - p, N); if (d > N - 1) d -= N;
+      let d = wrap(i - p + lag, N); if (d > N - 1) d -= N;
       const k = clamp(d + 1, 0, 6), a = Math.floor(k), b = Math.min(6, a + 1), t = k - a, mix = (A) => A[a] + (A[b] - A[a]) * t;
       // on narrow screens, and for the gown with the long train, height gives way to width
       const room = (side || W < 700 ? .9 : .5) + .4 * clamp(-d, 0, 1), cap = Math.min(1, room * W / (KH[1] * H * m.r)), wide = 1 - (1 - cap) * clamp(1.2 - Math.max(0, d) * .1, .8, 1);
@@ -36,6 +38,7 @@
       let d = wrap(i - p, N); if (d > N / 2) d -= N; const o = +clamp(1 - Math.abs(d) * 2.4, 0, 1).toFixed(3);
       if (t.o !== o) { t.o = o; t.style.opacity = o; t.style.visibility = o ? 'visible' : 'hidden'; t.style.transform = `translate3d(${(-d * 60).toFixed(1)}px,0,0)`; }
     });
+    const A = spots[lo], B = spots[hi]; line.style.transform = `translate3d(${(A.x + (B.x - A.x) * ease).toFixed(1)}px,0,0) scaleX(${((A.w + (B.w - A.w) * ease) / 100).toFixed(4)})`;
     const all = cardS * cards.length;
     cards.forEach((c, i) => {
       let y = wrap(i * cardS - p * 2 * cardS, all); if (y > all - cardS) y -= all;
@@ -62,10 +65,11 @@
     const dt = Math.min(50, now - last) || 16; last = now; const was = p;
     if (calm.matches) p = target; else p += (target - p) * (1 - Math.exp(-dt * .0072));
     if (Math.abs(target - p) < .0004) p = target;
+    if (lag) { t0 ||= now; const u = Math.min(1, (now - t0) / 1500); lag = LAG * (1 - u) ** 3; dirty = true; }
     if (p !== was || dirty) { dirty = false; paint(); settle(); }
     cx += (mx - cx) * .32; cy += (my - cy) * .32;
     ring.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
-    raf = p !== target || down || Math.abs(mx - cx) + Math.abs(my - cy) > .1 ? requestAnimationFrame(frame) : 0;
+    raf = lag || p !== target || down || Math.abs(mx - cx) + Math.abs(my - cy) > .1 ? requestAnimationFrame(frame) : 0;
   };
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const to = (k) => { let d = wrap(k - Math.round(target), N); if (d > N / 2) d -= N; target = Math.round(target) + d; wake(); };
@@ -116,6 +120,6 @@
   });
   rail.addEventListener('focusin', (e) => { rail.scrollTop = rail.scrollLeft = 0; if (e.target.matches(':focus-visible')) to(+e.target.closest('.card').dataset.of); });
 
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); size(); { const ro = new ResizeObserver(size); tabs.forEach((t) => ro.observe(t)); }
   { const t = tabs[shown], r = t.parentElement; if (r.scrollWidth > r.clientWidth) r.scrollLeft = t.offsetLeft - 20; }
 })();

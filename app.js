@@ -62,9 +62,10 @@
   }
 
   /* the form */
-  const KEY = 'qcx-email';
+  const KEY = 'qcx-email', tell = (n, detail) => document.dispatchEvent(new CustomEvent(`qcx:${n}`, { detail }));
   const goodEmail = (s) => !s ? 'Please add your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? '' : 'That email looks incomplete. Check the part after the @.';
   const say = (f, m) => {
+    if (m) tell('wrong', f.closest('.step'));
     m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid');
     document.getElementById(f.getAttribute('aria-describedby')).textContent = m; return !m;
   };
@@ -88,14 +89,14 @@
   const check = (k) => say(form.elements[k], rules[k](form.elements[k].value.trim()));
   let at = 0;
   const show = (i, focus = true) => {
-    at = i; steps.forEach((s, k) => { s.hidden = k !== i; });
+    const dir = i < at ? -1 : 1; at = i; steps.forEach((s, k) => { s.hidden = k !== i; });
     $('#step-n').textContent = `${i + 1} of ${steps.length}`; $('#step-back').hidden = !i;
     go.setAttribute('aria-label', i < steps.length - 1 ? 'Next' : 'Send note');
-    if (focus) form.elements[names[i]].focus();
+    if (focus) { form.elements[names[i]].focus(); tell('step', { step: steps[i], dir }); }
   };
   $('#steps').hidden = false; show(0, false);
   $('#step-back').addEventListener('click', () => show(at - 1));
-  names.forEach((k) => form.elements[k].addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid')) check(k); }));
+  names.forEach((k) => form.elements[k].addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid') && !rules[k](e.target.value.trim())) check(k); }));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!check(names[at])) { form.elements[names[at]].focus(); return; }
@@ -103,7 +104,7 @@
     const bad = names.findIndex((k) => !check(k));
     if (bad > -1) { show(bad); return; }
     const first = form.elements.name.value.trim().split(/\s+/)[0], url = form.dataset.endpoint;
-    const done = (m) => { steps.forEach((s) => { s.hidden = true; }); go.hidden = $('#steps').hidden = true; status.textContent = m; status.focus(); };
+    const done = (m) => { steps.forEach((s) => { s.hidden = true; }); go.hidden = $('#steps').hidden = true; status.textContent = m; status.focus(); tell('done', status); };
     if (!url) return done(`Thank you, ${first}. Your note is complete. This is a concept site, so it was not sent to anyone.`);
     go.disabled = true;
     try {
