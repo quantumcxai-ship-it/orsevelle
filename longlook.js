@@ -58,6 +58,18 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(52, 1, 0.05, 200);
 const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
+const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+// Photographs are decoded off the main thread, so one arriving mid-walk does not hold the walk up.
+const photo = async (name, t) => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.flipY = false;
+  const r = await fetch(`${base}img/${name}.webp`);
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  t.image = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  await nextFrame();
+  t.needsUpdate = true; renderer.initTexture(t);
+  return t;
+};
+
 /* ---------- wall path: curvature integrated along its length ---------- */
 const CARD_H = 1.2, ROW_GAP = 0.17, COL_GAP = 0.18, RCARD = 26;
 const CARD_W0 = CARD_H * 1.6, STEP_A = CARD_W0 + COL_GAP;
@@ -220,13 +232,13 @@ const sun = new THREE.DirectionalLight(0xf2ede6, 1.5);
 sun.position.copy(MAN_AT).add(new V3(2.5, 5, 3)); sun.target.position.copy(MAN_AT);
 scene.add(sun, sun.target);
 let rig = null;
-const loadFigure = () => new GLTFLoader().loadAsync(`${base}models/figure.glb`).then((g) => {
+const loadFigure = () => new GLTFLoader().loadAsync(`${base}models/figure.glb`).then(async (g) => {
   const root = g.scene;
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root), s = 1.8 / (box.max.y - box.min.y);
   const holder = new THREE.Group();
   holder.rotation.y = Math.PI; holder.scale.setScalar(s); holder.position.y = -box.min.y * s;
-  holder.add(root); man.add(holder);
+  holder.add(root);
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.frustumCulled = false; o.renderOrder = 20;
@@ -237,13 +249,18 @@ const loadFigure = () => new GLTFLoader().loadAsync(`${base}models/figure.glb`).
         float fr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),4.);gl_FragColor.rgb+=uRimC*fr*.55;`);
     };
   });
+  // Made ready off to the side, so the figure joining the room does not hold up a walk already under way.
+  await renderer.compileAsync(holder, camera, scene);
+  const maps = new Set(); root.traverse((o) => { if (o.isMesh && o.material.map) maps.add(o.material.map); });
+  for (const m of maps) { await nextFrame(); renderer.initTexture(m); }
+  await nextFrame();
+  man.add(holder);
   const mixer = new THREE.AnimationMixer(root);
   const clip = (n) => mixer.clipAction(THREE.AnimationClip.findByName(g.animations, n));
   const walk = clip('walk'), idle = clip('idle');
   walk.play(); walk.timeScale = 0; idle.play();
   rig = { mixer, walk, idle, dur: walk.getClip().duration };
   shadow.visible = true;
-  warm();
 }).catch((e) => console.warn('The figure did not load', e));
 function moveFigure(w, dt) {
   const step = clamp(w / 0.8), turn = eSine(seg(w, 0.55, 1));
@@ -259,14 +276,10 @@ function moveFigure(w, dt) {
 }
 
 /* ---------- the floating card ---------- */
-const texLoader = new THREE.TextureLoader();
 const stills = [], shown = [];
 const still = (i) => (stills[i] ||= (() => {
-  const t = new THREE.Texture(), src = `${base}img/${PROJECTS[i].id}-still.webp`;
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.flipY = false;
-  // Decoded off the main thread, so a photograph arriving mid-walk does not hold the walk up.
-  fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
-    .then((m) => { t.image = m; t.needsUpdate = true; renderer.initTexture(t); }).catch((e) => console.warn('A photograph did not load', e));
+  const t = new THREE.Texture();
+  photo(`${PROJECTS[i].id}-still`, t).catch((e) => console.warn('A photograph did not load', e));
   return t;
 })());
 // Each still eases in by 4% over nine seconds while it is on show.
@@ -610,10 +623,11 @@ layout();
 new ResizeObserver(layout).observe(pin);
 document.fonts.ready.then(layout);
 const ready = () => pin.classList.add('is-ready');
-texLoader.load(`${base}img/${Math.min(screen.width, screen.height) < 700 ? 'wall-s' : 'wall'}.webp`, (t) => {
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-  cardMat.uniforms.uMap.value = t; renderer.initTexture(t); warm(); ready(); setTimeout(fetchStills, 1200);
-}, undefined, () => html.classList.add('flat'));
+const blank = new THREE.DataTexture(new Uint8Array([11, 10, 10, 255]), 1, 1); blank.needsUpdate = true;
+cardMat.uniforms.uMap.value = blank;
+placeWall(); warm();
+photo(Math.min(screen.width, screen.height) < 700 ? 'wall-s' : 'wall', new THREE.Texture())
+  .then((t) => { cardMat.uniforms.uMap.value = t; ready(); setTimeout(fetchStills, 1200); }, () => html.classList.add('flat'));
 loadFigure();
 setTimeout(ready, 4500);
 canvas.addEventListener('webglcontextlost', () => html.classList.add('flat'));
