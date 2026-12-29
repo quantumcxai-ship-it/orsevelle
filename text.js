@@ -70,16 +70,19 @@ const play = (el, name, wait = 0) => {
 };
 
 /* ---- when: the first time a block comes into view ---- */
+// On a slow connection this file can arrive after the words are already being read. Then whatever is on screen stays put.
+let late = false; const inSight = (el) => { const b = el.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0 && b.width > 0; };
 const hide = (el) => { el.style.opacity = 0; };
 const show = (trigger, ...parts) => {
-  const own = parts.filter(([el]) => el); if (!trigger || !own.length) return;
+  const own = parts.filter(([el]) => el); if (!trigger || !own.length || (late && inSight(trigger))) return;
   own.forEach(([el]) => hide(el)); inView(trigger, () => own.forEach(([el, fx, wait]) => play(el, fx, wait)), { margin: '0px 0px -8% 0px' });
 };
 const each = (q, moves, wait = 0) => $$(q).forEach((el, i) => show(el, [el, moves[i % moves.length], wait]));
-const now = (...parts) => parts.forEach(([el, fx, wait]) => { if (el) play(el, fx, wait); });
+const now = (...parts) => { if (!late) parts.forEach(([el, fx, wait]) => { if (el) play(el, fx, wait); }); };
 const turned = (els, attr, on, go) => els.forEach((el, i) => new MutationObserver(() => { const is = on(el); if (is && !el.was) go(el, i); el.was = is; }).observe(el, { attributes: true, attributeFilter: [attr] }));
 
 if (!calm.matches) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(() => {
+  const seenAt = performance.getEntriesByType('paint')[0]?.startTime; late = seenAt !== undefined && performance.now() - seenAt > 1900;
   root.classList.add('tx');
 
   /* header: arrives once a visit, then answers the pointer */
@@ -139,4 +142,5 @@ if (!calm.matches) Promise.race([document.fonts.ready, new Promise((r) => setTim
     $$('dl>div', a).forEach((e, i) => show(e, [$('dt', e), m[(i + k) % 9], 60], [$('dd', e), m[(i + k + 1) % 9], 160]));
     $$('h3', a).forEach((h, i) => show(h, [h, ['stretch', 'scatter', 'hinge'][i % 3], 60])); $$(':scope>p:not(.lead)', a).forEach((p, i) => show(p, [p, ['ink', 'trail', 'fold'][i % 3], 60]));
   });
+  late = false;                                               // everything from here on is a fresh arrival
 });
