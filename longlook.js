@@ -243,6 +243,7 @@ const loadFigure = () => new GLTFLoader().loadAsync(`${base}models/figure.glb`).
   walk.play(); walk.timeScale = 0; idle.play();
   rig = { mixer, walk, idle, dur: walk.getClip().duration };
   shadow.visible = true;
+  warm();
 }).catch((e) => console.warn('The figure did not load', e));
 function moveFigure(w, dt) {
   const step = clamp(w / 0.8), turn = eSine(seg(w, 0.55, 1));
@@ -261,8 +262,11 @@ function moveFigure(w, dt) {
 const texLoader = new THREE.TextureLoader();
 const stills = [], shown = [];
 const still = (i) => (stills[i] ||= (() => {
-  const t = texLoader.load(`${base}img/${PROJECTS[i].id}-still.webp`);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  const t = new THREE.Texture(), src = `${base}img/${PROJECTS[i].id}-still.webp`;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.flipY = false;
+  // Decoded off the main thread, so a photograph arriving mid-walk does not hold the walk up.
+  fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    .then((m) => { t.image = m; t.needsUpdate = true; renderer.initTexture(t); }).catch((e) => console.warn('A photograph did not load', e));
   return t;
 })());
 // Each still eases in by 4% over nine seconds while it is on show.
@@ -563,8 +567,8 @@ function frame(now) {
   else if (roomness >= 1 && liftIdx < 0) { placeWall(); pickLift(); }
   placeWall();
   if (!calm) {
-    letters.forEach((el, i) => { const at = 0.03 + (((i * 7) % letters.length) / letters.length) * 0.045; el.style.opacity = clamp((at + 0.007 - p) / 0.007); });
-    title.classList.toggle('gone', p > 0.085); title.style.setProperty('--halo', 1 - seg(p, 0.03, 0.08)); hint.classList.toggle('on', p < 0.03);
+    letters.forEach((el, i) => { const at = 0.03 + (((i * 7) % letters.length) / letters.length) * 0.045; el.style.opacity = clamp((at + 0.007 - p) / 0.007, 0, 0.999); });   // .999, so the fade is ready from the start
+    title.classList.toggle('gone', p > 0.085); title.style.setProperty('--halo', Math.min(0.999, 1 - seg(p, 0.03, 0.08))); hint.classList.toggle('on', p < 0.03);
     caps.forEach(([el, a, b]) => el.classList.toggle('on', p > a && p < b));
   }
   hoverAt(p);
@@ -585,6 +589,22 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 
+/* ---------- getting ready ---------- */
+// A browser prepares each new kind of drawing the first time it appears, which used to stall the walk. So everything the
+// walk will need is drawn once, early: the room with its card and glow, then painted over by the real view in the same frame.
+function warm() {
+  const seen = [floatCard.visible, glow.visible, shadow.visible], u = floatMat.uniforms, op = u.uOp.value;
+  if (!u.uB.value) u.uA.value = u.uB.value = still(0);
+  floatCard.visible = glow.visible = shadow.visible = true; u.uOp.value = 0.5;
+  cameraAt(0.62, 0); camera.updateMatrixWorld();
+  floatCard.position.copy(VIEW.cardPos); glow.position.copy(VIEW.cardPos); floatCard.quaternion.copy(camera.quaternion); glow.quaternion.copy(camera.quaternion);
+  renderer.render(scene, camera);
+  [floatCard.visible, glow.visible, shadow.visible] = seen; u.uOp.value = op;
+  cameraAt(Math.max(0, pCam), 0); camera.updateMatrixWorld(); renderer.render(scene, camera);
+}
+// The remaining photographs follow one at a time, well before they are lifted off the wall.
+const fetchStills = (i = 0) => { if (i < N) { still(i); setTimeout(fetchStills, 350, i + 1); } };
+
 /* ---------- start ---------- */
 layout();
 new ResizeObserver(layout).observe(pin);
@@ -592,7 +612,7 @@ document.fonts.ready.then(layout);
 const ready = () => pin.classList.add('is-ready');
 texLoader.load(`${base}img/${Math.min(screen.width, screen.height) < 700 ? 'wall-s' : 'wall'}.webp`, (t) => {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-  cardMat.uniforms.uMap.value = t; renderer.initTexture(t); ready();
+  cardMat.uniforms.uMap.value = t; renderer.initTexture(t); warm(); ready(); setTimeout(fetchStills, 1200);
 }, undefined, () => html.classList.add('flat'));
 loadFigure();
 setTimeout(ready, 4500);

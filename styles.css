@@ -267,8 +267,8 @@ body.index .top{position:fixed}
 .ll-tools :is(a,button){min-height:44px;display:inline-flex;align-items:center;text-shadow:0 1px 10px rgb(0 0 0/.8)}
 .ll-tools :is(a,button):hover{text-decoration:underline;text-underline-offset:5px}
 .ll-title{isolation:isolate;position:absolute;left:var(--edge);bottom:calc(44*var(--u));font:400 calc(150*var(--u))/.95 var(--display);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 2px 40px rgb(0 0 0/.75),0 0 14px rgb(0 0 0/.35)}
-.ll-title::before{content:"";position:absolute;inset:-60% -25% -60% -30%;z-index:-1;background:radial-gradient(closest-side,rgb(11 10 10/.78),rgb(11 10 10/.6) 55%,rgb(11 10 10/0))}
-.ll-title::before{opacity:var(--halo,1)}
+.ll-title::before{content:"";position:absolute;inset:-60% -25% -60% -30%;z-index:-1;background:url(img/title-shade.webp) 0 0/100% 100%}
+.ll-title::before{opacity:var(--halo,.999)}
 .ll-links b{font-weight:500}
 .ll-title i{display:inline-block;white-space:pre;font-style:normal}
 .ll-title.gone{visibility:hidden}
@@ -276,7 +276,7 @@ body.index .top{position:fixed}
 .ll-hint.on{opacity:1}
 .ll-cap{isolation:isolate;position:absolute;right:calc(66*var(--u));bottom:calc(210*var(--u));width:calc(400*var(--u));text-align:right;opacity:0;transform:translateY(calc(18*var(--u)));transition:opacity .9s var(--ease),transform .9s var(--ease);text-shadow:0 2px 14px rgb(0 0 0/.95),0 0 30px rgb(0 0 0/.8)}
 .ll-cap.on{opacity:1;transform:none}
-.ll-cap::before{content:"";position:absolute;inset:-190% -75% -190% -75%;z-index:-1;background:radial-gradient(closest-side,rgb(11 10 10/.84),rgb(11 10 10/.66) 32%,rgb(11 10 10/.28) 64%,rgb(11 10 10/0))}
+.ll-cap::before{content:"";position:absolute;inset:-190% -75% -190% -75%;z-index:-1;background:url(img/cap-shade.webp) 0 0/100% 100%} /* baked, so nothing has to be built mid-scroll */
 .ll-cap::after{content:"";display:block;width:calc(22*var(--u));height:1px;background:var(--accent);margin:calc(18*var(--u)) 0 0 auto}
 .ll-cap h2{font-size:calc(38*var(--u));line-height:1.08;margin-bottom:calc(10*var(--u))}
 .ll-cap p{font-size:max(15px,calc(15*var(--u)));color:var(--mute)}
@@ -287,7 +287,7 @@ body.index .top{position:fixed}
 .ll-now b{font:400 max(20px,calc(26*var(--u)))/1.2 var(--display)}
 .ll-room{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
 .ll-room.on{opacity:1;visibility:visible;transition:opacity .6s var(--ease),visibility 0s}
-.ll-room::before{content:"";position:absolute;inset:0;background:radial-gradient(62% 66% at 92% 100%,rgb(11 10 10/.96),rgb(11 10 10/.82) 50%,rgb(11 10 10/0)),linear-gradient(270deg,rgb(11 10 10/.92),rgb(11 10 10/.72) 13%,rgb(11 10 10/0) 28%)}
+.ll-room::before{content:"";position:absolute;inset:0;background:url(img/room-shade.webp) 0 0/100% 100%}
 .ll-room .enter{opacity:0;transform:translateY(calc(16*var(--u)));transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
 .ll-room.on .enter{opacity:1;transform:none}
 .ll-index{position:absolute;right:calc(32*var(--u));top:max(84px,calc(92*var(--u)));font-size:max(14px,calc(16*var(--u)))}
@@ -318,8 +318,8 @@ body.index .top{position:fixed}
   .ll-cap,.ll-cap.high{right:calc(36*var(--u));top:auto;bottom:calc(150*var(--u));width:auto;max-width:calc(480*var(--u))}
   .ll-cap h2{font-size:calc(46*var(--u))}
   .ll-now{right:calc(36*var(--u));bottom:calc(36*var(--u))}
-  .ll-room::before{background:linear-gradient(0deg,rgb(11 10 10/.94),rgb(11 10 10/.8) 26%,rgb(11 10 10/0) 46%),radial-gradient(70% 34% at 100% 14%,rgb(11 10 10/.85),rgb(11 10 10/.6) 55%,rgb(11 10 10/0))}
-  .ll-cap::before{inset:-130px -100vw -300px;background:linear-gradient(rgb(11 10 10/0),rgb(11 10 10/.74) 130px,rgb(11 10 10/.88))}
+  .ll-room::before{background-image:url(img/room-shade-s.webp)}
+  .ll-cap::before{inset:-130px -100vw -300px;background:url(img/cap-top.webp) 0 0/100% 130px no-repeat,url(img/cap-base.webp) 0 130px/100% calc(100% - 130px) no-repeat}
   .ll-index{top:calc(var(--top) + 2px);right:calc(30*var(--u));font-size:max(14px,calc(17*var(--u)))}
   .ll-index button{padding:0;min-height:32px}
   .ll-index span{min-width:calc(130*var(--u))}

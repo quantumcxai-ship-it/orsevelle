@@ -55,7 +55,7 @@
     notes.forEach((t, i) => { t.hidden = i !== k; });
     stage.dataset.tone = tones[k];
     if (tabs[k].parentElement.scrollWidth > tabs[k].parentElement.clientWidth) tabs[k].parentElement.scrollTo({ left: tabs[k].offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
-    const name = tabs[k].textContent; document.title = `${name} | QuantumCX`; $('#rw-status').textContent = name;
+    const name = tabs[k].textContent; document.title = `${name} | Orsevelle`; $('#rw-status').textContent = name;
     try { history.replaceState(null, '', tabs[k].href); } catch {}
   };
   const tones = root.dataset.tones.split(' '), washes = $$('.wash');
