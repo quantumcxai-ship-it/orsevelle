@@ -251,7 +251,7 @@ html:not(.js) .lb-layers{position:static;display:grid;grid-template-columns:repe
 html:not(.js) .layer{position:relative;inset:auto;height:90vh;visibility:visible;pointer-events:auto;background:var(--stage)}
 html:not(.js) .nojs{display:block;position:absolute;left:18px;bottom:14px;text-decoration:underline}
 
-/* 2. the long look: a 3D gallery, with a plain grid under it */
+/* 2. the Orsevelle Archive: a 3D gallery, with a plain grid under it */
 .ll{position:relative;background:#0B0A0A;color:#F1EBE4}
 .flat .ll,html:not(.js) .ll{display:none}
 .flat body.on-dark .top,html:not(.js) body.index.on-dark .top{color:var(--ink)}
@@ -266,11 +266,12 @@ body.index .top{position:fixed}
 .ll-tools{position:absolute;left:var(--edge);top:calc(var(--top) - 8px);display:flex;gap:22px;font-size:15px}
 .ll-tools :is(a,button){min-height:44px;display:inline-flex;align-items:center;text-shadow:0 1px 10px rgb(0 0 0/.8)}
 .ll-tools :is(a,button):hover{text-decoration:underline;text-underline-offset:5px}
-.ll-title{isolation:isolate;position:absolute;left:var(--edge);bottom:calc(44*var(--u));font:400 calc(150*var(--u))/.95 var(--display);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 2px 40px rgb(0 0 0/.75),0 0 14px rgb(0 0 0/.35)}
+.ll-title{isolation:isolate;position:absolute;left:var(--edge);bottom:calc(44*var(--u));font:400 calc(124*var(--u))/.95 var(--display);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 2px 40px rgb(0 0 0/.75),0 0 14px rgb(0 0 0/.35)}
 .ll-title::before{content:"";position:absolute;inset:-60% -25% -60% -30%;z-index:-1;background:url(img/title-shade.webp) 0 0/100% 100%}
 .ll-title::before{opacity:var(--halo,.999)}
 .ll-links b{font-weight:500}
 .ll-title i{display:inline-block;white-space:pre;font-style:normal}
+.ll-title br{display:none}
 .ll-title.gone{visibility:hidden}
 .ll-hint{position:absolute;right:calc(66*var(--u));bottom:calc(58*var(--u));font-size:max(15px,calc(15*var(--u)));opacity:0;transition:opacity .6s;text-shadow:0 1px 14px #000}
 .ll-hint.on{opacity:1}
@@ -314,6 +315,7 @@ body.index .top{position:fixed}
 @media (max-width:820px),(max-aspect-ratio:4/5){
   .ll-pin{--u:calc(100vw/600)}
   .ll-title{font-size:calc(94*var(--u));bottom:calc(96*var(--u))}
+  .ll-title br{display:inline}.ll-title::before{inset:-30% -25% -30% -30%}
   .ll-hint{right:auto;left:var(--edge);bottom:calc(44*var(--u))}
   .ll-cap,.ll-cap.high{right:calc(36*var(--u));top:auto;bottom:calc(150*var(--u));width:auto;max-width:calc(480*var(--u))}
   .ll-cap h2{font-size:calc(46*var(--u))}
@@ -330,9 +332,12 @@ body.index .top{position:fixed}
 }
 @media (max-height:520px) and (min-aspect-ratio:4/5){
   .ll-pin{--u:calc(100vh/560)}
-  .ll-title{font-size:calc(130*var(--u));bottom:calc(44*var(--u))}
+  .ll-title{font-size:calc(108*var(--u));bottom:calc(44*var(--u))}
   .ll-index{display:none}
   .ll-proj{left:auto;right:calc(36*var(--u));width:48vw;bottom:calc(30*var(--u))}
+}
+@media (max-height:520px) and (min-aspect-ratio:4/5) and (max-width:820px){
+  .ll-title{bottom:calc(100*var(--u))}.ll-title br{display:none}.ll-title::before{inset:-60% -25% -60% -30%}
 }
 .long{padding:clamp(60px,8vw,120px) var(--edge) clamp(70px,9vw,130px);outline:0}
 .flat .long,html:not(.js) .long{padding-top:calc(var(--top) + 20px)}

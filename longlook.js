@@ -1,4 +1,4 @@
-// The Long Look: a scroll-driven walk through a curved gallery (three.js).
+// The Orsevelle Archive: a scroll-driven walk through a curved gallery (three.js).
 // If anything here fails, the page falls back to the plain grid below it.
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
@@ -580,7 +580,7 @@ function frame(now) {
   else if (roomness >= 1 && liftIdx < 0) { placeWall(); pickLift(); }
   placeWall();
   if (!calm) {
-    letters.forEach((el, i) => { const at = 0.03 + (((i * 7) % letters.length) / letters.length) * 0.045; el.style.opacity = clamp((at + 0.007 - p) / 0.007, 0, 0.999); });   // .999, so the fade is ready from the start
+    letters.forEach((el, i) => { const at = 0.03 + (((i * 8) % letters.length) / letters.length) * 0.045; el.style.opacity = clamp((at + 0.007 - p) / 0.007, 0, 0.999); });   // .999, so the fade is ready from the start
     title.classList.toggle('gone', p > 0.085); title.style.setProperty('--halo', Math.min(0.999, 1 - seg(p, 0.03, 0.08))); hint.classList.toggle('on', p < 0.03);
     caps.forEach(([el, a, b]) => el.classList.toggle('on', p > a && p < b));
   }
